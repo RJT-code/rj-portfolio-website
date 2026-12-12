@@ -1,30 +1,26 @@
 import Image from "next/image";
+import Link from "next/link";
+import { contactNavigation, primaryNavigation } from "@/components/layout/site-navigation";
 import { Container } from "@/components/ui/container";
-import { SectionLink } from "@/components/ui/section-link";
+import { LinkedInLink } from "@/components/ui/linkedin-link";
 
-const footerNavigation = [
-  ["About", "#about"],
-  ["Projects", "#projects"],
-  ["Experience", "#experience"],
-  ["Contact", "#contact"],
-] as const;
+const footerNavigation = [...primaryNavigation, contactNavigation];
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-midnight-navy py-8 text-white">
-      <Container className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-        <SectionLink className="inline-flex min-h-11 items-center gap-3 rounded-lg" href="#home" aria-label="RJ, back to home">
-          <span className="grid size-12 place-items-center">
-            <Image src="/brand/logo-white.webp" alt="" width={48} height={48} aria-hidden="true" />
-          </span>
-          <span className="text-sm font-semibold">RJ B. Tolibas</span>
-        </SectionLink>
-        <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Footer navigation">
-          {footerNavigation.map(([label, href]) => (
-            <SectionLink key={label} className="inline-flex min-h-11 items-center text-sm text-white/70 transition-colors hover:text-white" href={href}>{label}</SectionLink>
-          ))}
+    <footer className="site-footer">
+      <Container className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="flex items-center gap-3">
+          <Image src="/brand/logo-white.webp" alt="" width={30} height={30} />
+          <p>© {new Date().getFullYear()} RJ B. Tolibas</p>
+        </div>
+        <nav className="order-last flex w-full flex-wrap gap-x-5 sm:order-none sm:w-auto" aria-label="Footer navigation">
+          {footerNavigation.map(([label, href]) => <Link key={href} className="nav-link" href={href}>{label}</Link>)}
         </nav>
-        <p className="text-sm text-white/60">© {new Date().getFullYear()} RJ B. Tolibas</p>
+        <div className="flex items-center gap-3">
+          <LinkedInLink compact />
+          <a className="text-link" href="#main-content">Back to top <span aria-hidden="true">↑</span></a>
+        </div>
       </Container>
     </footer>
   );

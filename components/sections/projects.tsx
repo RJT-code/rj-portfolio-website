@@ -1,17 +1,43 @@
+import Link from "next/link";
 import { ProjectCard } from "@/components/projects/project-card";
+import { ProjectFilters, type GallerySearchParams } from "@/components/projects/project-filters";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { projects } from "@/data/projects";
-import { Reveal } from "@/components/ui/reveal";
+import "@/components/projects/project-showcase.css";
 
-export function Projects() {
+export function Projects({ featured = false, searchParams = {} }: { featured?: boolean; searchParams?: GallerySearchParams }) {
   return (
-    <section id="projects" className="py-20 sm:py-24 lg:py-28" aria-labelledby="projects-title">
+    <section id="projects" tabIndex={-1} className={featured ? "site-section work-section featured-work" : "site-section work-section"} aria-labelledby="projects-title">
       <Container>
-        <SectionHeading eyebrow="Selected work" headingId="projects-title" title="Web design shaped around distinct businesses and audiences." description="A selection of responsive website concepts spanning e-commerce, local services, finance, industrial supply, and marine services." />
-        <div className="mt-12 grid items-stretch gap-5 md:grid-cols-2 xl:gap-6">
-          {projects.map((project, index) => <Reveal key={project.slug} className="h-full min-w-0" delay={(index % 2) * 70}><ProjectCard project={project} /></Reveal>)}
-        </div>
+        <SectionHeading
+          as={featured ? "h2" : "h1"}
+          eyebrow="Portfolio"
+          headingId="projects-title"
+          title={featured ? "Featured" : "Selected"}
+          accent="work."
+          description={featured ? undefined : "Responsive website concepts, full-stack builds, and tools for the people who run them."}
+        />
+        {featured ? (
+          <>
+            <div className="project-grid featured-grid">
+              {projects.slice(0, 3).map((project) => (
+                <div className="project-item" key={project.slug}>
+                  <ProjectCard project={project} compact />
+                </div>
+              ))}
+            </div>
+            <div className="section-actions" data-reveal>
+              <Link className="button button-primary" href="/projects">View All Projects <span aria-hidden="true">→</span></Link>
+            </div>
+          </>
+        ) : (
+          <ProjectFilters searchParams={searchParams} items={projects.map((project) => ({
+            slug: project.slug,
+            category: project.category,
+            card: <ProjectCard project={project} />,
+          }))} />
+        )}
       </Container>
     </section>
   );

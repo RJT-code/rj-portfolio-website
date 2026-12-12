@@ -1,0 +1,69 @@
+.resume-page { padding-block-start: clamp(1.35rem, 3.25vw, 3.1rem); background: var(--panel); }
+.resume-back { color: var(--muted); }
+
+.resume-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.45rem 2rem;
+  padding-block: clamp(.75rem, 2.35vw, 2.2rem) clamp(1.65rem, 4.25vw, 3.6rem);
+}
+
+.resume-header .display-heading { font-size: clamp(2.85rem, 7.2vw, 6.35rem); }
+.resume-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.resume-controls .button { min-height: 3.15rem; white-space: nowrap; }
+.resume-controls p { flex-basis: 100%; color: var(--muted); font-size: .82rem; line-height: 1.55; }
+
+.resume-viewer {
+  border: 1px solid var(--line-strong);
+  border-radius: .55rem;
+  background: var(--ink);
+}
+
+.resume-viewer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem 1rem;
+  padding: .35rem clamp(.95rem, 2vw, 1.4rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.resume-viewer-bar .text-link { color: var(--accent); }
+.resume-viewer-bar .text-link:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .25em; }
+.resume-mobile-note, .resume-embed-fallback, .resume-preview-note {
+  padding: .9rem clamp(.95rem, 2vw, 1.4rem);
+  color: var(--muted);
+  font-size: .86rem;
+  line-height: 1.6;
+}
+
+.resume-embed, .resume-preview-note { display: none; }
+
+@media (width < 40rem) {
+  body:has(> #main-content > .resume-page),
+  #main-content:has(> .resume-page) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #main-content:has(> .resume-page),
+  .resume-page { flex: 1; }
+}
+
+@media (min-width: 48rem) {
+  .resume-controls { justify-content: flex-end; }
+  .resume-controls p { text-align: end; }
+  .resume-viewer { max-width: 48rem; margin-inline: auto; container-type: inline-size; }
+  .resume-mobile-note { display: none; }
+  .resume-embed, .resume-preview-note { display: block; }
+  .resume-embed {
+    width: 100%;
+    /* PDF MediaBox in points, with extra room for the native viewer toolbar. */
+    aspect-ratio: 595.44 / 1029.6;
+    height: calc(100cqi * 1029.6 / 595.44 + 3.75rem);
+  }
+  .resume-preview-note { border-top: 1px solid var(--line); }
+}

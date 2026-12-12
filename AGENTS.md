@@ -10,12 +10,20 @@ This repository contains a production-ready personal portfolio built with the Ne
 - Use React Server Components by default. Add `"use client"` only for browser APIs, state, effects, or interactive event handling.
 - Keep TypeScript strict. Avoid `any`; model public props and data explicitly and keep type assertions narrow.
 - Use Tailwind utilities with mobile-first responsive variants. Avoid premature abstractions, arbitrary values when theme tokens fit, and duplicated utility patterns.
-- Build semantic, keyboard-accessible interfaces with visible focus states, appropriate labels, meaningful alternative text, sufficient contrast, and reduced-motion support where relevant.
+- Build semantic, keyboard-accessible interfaces with visible focus states, appropriate labels, meaningful alternative text, and sufficient contrast. Follow the animation policy below.
 - Optimize for small client bundles, efficient images and fonts, stable layouts, and minimal JavaScript.
 - Add dependencies only when the platform or existing code cannot reasonably meet the need. Major services or dependencies require approval.
 - Keep backend concerns behind server-only modules, Route Handlers, or Server Actions when authorized. Never expose secrets or privileged logic to client bundles.
 - Never hardcode credentials. Store secrets only in untracked environment files or deployment settings; expose only intentionally public values with `NEXT_PUBLIC_`. Do not commit `.env*` files.
 - Preserve Vercel compatibility and avoid assumptions about persistent local filesystems or long-running processes.
+
+## Animation policy
+
+- Keep website animations enabled by default on desktop, tablet, and mobile. Do not suppress them based on `prefers-reduced-motion: reduce`.
+- Do not add visitor-facing motion preference controls or persist motion preferences.
+- Avoid flashing, harmful motion, scroll trapping, and inaccessible content.
+- Keep content visible and functional if JavaScript, observers, or animation APIs fail.
+- Optimize for smooth performance and use sensible device-specific fallbacks.
 
 ## Quality and safety
 

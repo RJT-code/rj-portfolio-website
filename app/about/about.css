@@ -1,0 +1,185 @@
+.about-skills, .about-experience {
+  --about-label-column: clamp(10.5rem, 22vw, 17rem);
+  --about-column-gap: clamp(1rem, 3vw, 3rem);
+}
+
+.about-skill-list, .experience-list {
+  margin-top: clamp(1.75rem, 4vw, 3.6rem);
+  border-top: 1px solid var(--line);
+}
+
+.about-skill-row {
+  display: grid;
+  gap: .65rem;
+  padding-block: clamp(.9rem, 2vw, 1.3rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.about-skill-row dt {
+  font-size: clamp(.98rem, 1.55vw, 1.18rem);
+  font-weight: 580;
+  letter-spacing: -.025em;
+}
+
+.technology-badges { display: flex; flex-wrap: wrap; gap: .45rem; }
+
+.technology-badge {
+  display: inline-flex;
+  min-height: 2.4rem;
+  max-width: 100%;
+  align-items: center;
+  gap: .48rem;
+  padding: .42rem .68rem;
+  border: 1px solid var(--line);
+  border-radius: .38rem;
+  background: var(--panel);
+  color: var(--text);
+  font-size: .83rem;
+  font-weight: 520;
+  line-height: 1.3;
+  transition: background-color 200ms ease, border-color 200ms ease, translate 220ms var(--ease-out);
+}
+
+.technology-badge svg { flex: none; color: var(--accent); }
+.technology-badge span { min-width: 0; overflow-wrap: anywhere; }
+
+.about-experience { background: var(--panel); }
+
+.experience-list {
+  --timeline-marker: .5rem;
+  --timeline-axis: calc(var(--timeline-marker) / 2);
+  --timeline-inset: 1.35rem;
+  --timeline-padding: clamp(1.25rem, 3.25vw, 2.55rem);
+  position: relative;
+}
+
+.experience-list::before {
+  position: absolute;
+  inset-block: calc(var(--timeline-padding) + .65rem) 0;
+  inset-inline-start: var(--timeline-axis);
+  border-inline-start: 1px solid var(--line-strong);
+  content: "";
+}
+
+.experience-entry {
+  position: relative;
+  display: grid;
+  gap: .8rem;
+  padding: var(--timeline-padding) 0 var(--timeline-padding) var(--timeline-inset);
+  border-bottom: 1px solid var(--line);
+}
+
+.experience-entry::before {
+  position: absolute;
+  inset-block-start: calc(var(--timeline-padding) + .45rem);
+  inset-inline-start: calc(var(--timeline-axis) - var(--timeline-marker) / 2);
+  width: var(--timeline-marker);
+  height: var(--timeline-marker);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 .24rem var(--panel);
+  content: "";
+}
+
+.experience-period .fine-print { color: var(--accent); letter-spacing: .065em; }
+.experience-arrangement { margin-top: .22rem; color: var(--muted); font-size: .81rem; }
+
+.experience-content h3 {
+  max-width: 32ch;
+  font-size: clamp(1.32rem, 2.9vw, 2.45rem);
+  font-weight: 560;
+  letter-spacing: -.047em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.experience-organization { margin-top: .4rem; color: var(--accent); font-size: .89rem; line-height: 1.5; }
+
+.experience-highlights {
+  display: grid;
+  max-width: 70ch;
+  gap: .45rem;
+  margin-top: .95rem;
+  padding-inline-start: 1.05rem;
+  color: var(--muted);
+  font-size: clamp(.91rem, 1.2vw, 1.01rem);
+  line-height: 1.62;
+  list-style: disc;
+  text-wrap: pretty;
+}
+
+.experience-highlights li::marker { color: var(--accent); }
+.experience-tools { margin-top: 1rem; }
+.experience-tools .technology-badge { min-height: 2rem; padding: .3rem .55rem; background: var(--ink); font-size: .77rem; }
+.experience-tools svg { width: .9rem; height: .9rem; }
+
+.about-contact { padding-block: clamp(2.5rem, 7vw, 6rem); }
+
+.about-contact-panel {
+  position: relative;
+  display: grid;
+  isolation: isolate;
+  gap: 1.65rem;
+  padding: clamp(1.35rem, 5.25vw, 5rem);
+  border: 1px solid var(--line-strong);
+  border-radius: .45rem;
+  background: radial-gradient(ellipse at 90% 95%, #34463a, transparent 70%), var(--panel);
+}
+
+.about-contact-panel::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background-image: linear-gradient(#b4c5af1c 1px, transparent 1px), linear-gradient(90deg, #b4c5af1c 1px, transparent 1px);
+  background-size: 2.5rem 2.5rem;
+  mask-image: radial-gradient(ellipse at 100% 100%, #000, transparent 72%);
+  pointer-events: none;
+  content: "";
+}
+
+.about-contact-panel h2 {
+  max-width: 21ch;
+  font-size: clamp(2.24rem, 5.3vw, 5.25rem);
+  line-height: 1.02;
+  text-wrap: wrap;
+}
+
+.about-contact-panel .section-intro { max-width: 46ch; margin-top: 1rem; }
+.about-contact-panel .button { justify-self: start; white-space: nowrap; }
+
+@media (min-width: 44rem) {
+  .about-skill-row {
+    grid-template-columns: var(--about-label-column) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--about-column-gap);
+  }
+
+  .experience-list {
+    --timeline-axis: calc(var(--about-label-column) + var(--about-column-gap));
+    --timeline-inset: clamp(1.3rem, 3vw, 2.75rem);
+  }
+
+  .experience-entry {
+    grid-template-columns: var(--about-label-column) minmax(0, 1fr);
+    gap: var(--about-column-gap);
+    padding-inline-start: 0;
+  }
+
+  .experience-period { padding-top: .2rem; }
+  .experience-content { padding-inline-start: var(--timeline-inset); }
+
+  .about-contact-panel {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 2rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .technology-badge:hover {
+    border-color: var(--line-strong);
+    background: var(--panel-raised);
+    translate: 0 -.1rem;
+  }
+}

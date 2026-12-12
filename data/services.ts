@@ -1,10 +1,19 @@
-export type Service = { title: string; description: string; deliverables: readonly string[] };
+type Service = { title: string; description: string; deliverables: readonly string[] };
 
 export const services: readonly Service[] = [
-  { title: "Web Design", description: "Clear visual systems and page designs shaped around content, usability, and brand goals.", deliverables: ["Visual direction", "Responsive layouts", "UI systems"] },
-  { title: "Frontend Development", description: "Accessible, maintainable interfaces built with a modern, performance-minded frontend stack.", deliverables: ["Next.js builds", "Reusable components", "Accessible UI"] },
-  { title: "Responsive Websites", description: "Web experiences that remain comfortable, readable, and effective across screen sizes.", deliverables: ["Mobile-first build", "Cross-device QA", "Fluid layouts"] },
-  { title: "Website Redesign", description: "Thoughtful redesigns that improve hierarchy, consistency, and the overall user journey.", deliverables: ["UX review", "Interface refresh", "Design consistency"] },
-  { title: "Landing Pages", description: "Focused pages that communicate value quickly and guide visitors toward a clear action.", deliverables: ["Content hierarchy", "Conversion flow", "Responsive delivery"] },
-  { title: "Performance & UX", description: "Targeted improvements for speed, accessibility, clarity, and interaction quality.", deliverables: ["Performance review", "Accessibility checks", "UX refinements"] },
+  {
+    title: "UI/UX design",
+    description: "I map user journeys, define the visual direction, and prototype interfaces you can test before development.",
+    deliverables: ["Figma prototypes", "Responsive UI design", "Reusable design systems"],
+  },
+  {
+    title: "Full-stack websites",
+    description: "I build responsive websites with a custom CMS when a team needs to manage its own content.",
+    deliverables: ["Next.js websites", "Laravel & Filament CMS", "Multilingual experiences"],
+  },
+  {
+    title: "Internal web applications",
+    description: "I build tools that give teams a clear way to submit requests, handle approvals, and track what happened.",
+    deliverables: ["Role-based access", "Approval workflows", "Printable documents"],
+  },
 ];

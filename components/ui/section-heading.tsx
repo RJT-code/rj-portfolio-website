@@ -1,11 +1,13 @@
 import { Reveal } from "@/components/ui/reveal";
 
-type Props = { eyebrow: string; title: string; description: string; headingId: string };
+type Props = { eyebrow: string; title: string; accent?: string; description?: string; headingId: string; as?: "h1" | "h2" };
 
-export function SectionHeading({ eyebrow, title, description, headingId }: Props) {
-  return <Reveal className="max-w-2xl">
-    <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-primary">{eyebrow}</p>
-    <h2 id={headingId} className="mt-4 text-balance text-3xl font-semibold tracking-[-0.035em] sm:text-4xl lg:text-5xl">{title}</h2>
-    <p className="mt-5 text-pretty text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">{description}</p>
-  </Reveal>;
+export function SectionHeading({ eyebrow, title, accent, description, headingId, as: Heading = "h2" }: Props) {
+  return (
+    <Reveal className="section-heading">
+      <p className="eyebrow">{eyebrow}</p>
+      <Heading id={headingId} className="display-heading">{title}{accent && <> <span className="heading-accent">{accent}</span></>}</Heading>
+      {description && <p className="section-intro">{description}</p>}
+    </Reveal>
+  );
 }

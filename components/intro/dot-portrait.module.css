@@ -1,0 +1,75 @@
+.frame {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  isolation: isolate;
+  display: none;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 46%, #26302a 0%, #171c18 45%, var(--ink) 76%);
+  pointer-events: none;
+}
+
+.frame[data-phase],
+:global(html[data-dot-portrait-pending]) .frame { display: grid; }
+
+.initialRing {
+  position: absolute;
+  inset: 48% auto auto 50%;
+  display: none;
+  width: min(32vw, 25vh, 200px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  fill: #c4d0ba;
+  filter: drop-shadow(0 0 4px #becdb8a6);
+}
+
+:global(html[data-dot-portrait-pending]) .frame:not([data-phase]) .initialRing { display: block; }
+
+.frame::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: radial-gradient(#c5c8b6 0.45px, transparent 0.75px);
+  background-size: 4px 4px;
+  opacity: 0.07;
+  content: "";
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.loading {
+  position: absolute;
+  inset: calc(48% + min(16vw, 12.5vh, 100px) + 1.25rem) 0 auto;
+  color: var(--muted);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.69rem;
+  letter-spacing: 0.15em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.frame:not([data-phase="loading"]) .loading { visibility: hidden; }
+:global(html[data-dot-portrait-pending]) .frame:not([data-phase]) .loading { visibility: visible; }
+
+/* Keep the photo plane steady while the entrance animation continues beneath the intro. */
+:global(.portrait[data-portrait-handoff]) {
+  translate: none !important;
+  scale: none !important;
+  opacity: 1 !important;
+}
+
+:global(.portrait[data-portrait-handoff] .portrait-plate),
+:global(.portrait[data-portrait-handoff] [data-intro-portrait]) {
+  transform: none;
+  transition: none;
+}
+
+:global(.portrait[data-portrait-handoff="particles"] [data-intro-portrait]) {
+  opacity: 0;
+}
