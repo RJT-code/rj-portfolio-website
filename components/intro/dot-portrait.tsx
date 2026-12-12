@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import {
   drawPortrait, drawRing, portraitTiming, ringDot, ringDotCount, samplePortrait, sizeStage,
   type Portrait,
 } from "./portrait-particles";
 import { measureHeroPortrait } from "./hero-portrait-target";
 import { introPendingAttribute, releaseIntroEvent } from "./intro-bootstrap";
+import { startMobilePortrait } from "./mobile-portrait";
 import styles from "./dot-portrait.module.css";
 
 const source = "/images/profile/profile-dots.webp";
@@ -19,6 +21,7 @@ function releasePendingIntro() {
 }
 
 export function DotPortrait() {
+  const pathname = usePathname();
   const frameRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -43,6 +46,7 @@ export function DotPortrait() {
     let image: HTMLImageElement | undefined;
     let portraitFrame: HTMLElement | undefined;
     let layoutObserver: ResizeObserver | undefined;
+    let stopMobile: (() => void) | undefined;
     let hasStarted = false;
     let stopped = false;
 
@@ -54,6 +58,7 @@ export function DotPortrait() {
       window.clearTimeout(initializationTimer);
       window.clearTimeout(safetyTimer);
       listeners.abort();
+      stopMobile?.();
       layoutObserver?.disconnect();
       layoutObserver = undefined;
       if (portraitFrame) delete portraitFrame.dataset.portraitHandoff;
@@ -80,6 +85,18 @@ export function DotPortrait() {
       }
       hasStarted = true;
 
+      const coarse = window.matchMedia("(pointer: coarse)").matches;
+      const heroImage = document.querySelector<HTMLImageElement>("[data-intro-portrait]");
+      const aperture = heroImage?.parentElement;
+      const owner = heroImage?.closest<HTMLElement>(".portrait");
+      if (heroImage && aperture && (coarse || window.matchMedia("(width < 48rem)").matches)) {
+        surface.width = 0;
+        surface.height = 0;
+        stopMobile = startMobilePortrait(frame, heroImage, aperture);
+        releasePendingIntro();
+        return;
+      }
+
       const drawing = surface.getContext("2d");
       if (!drawing) {
         stop();
@@ -89,7 +106,6 @@ export function DotPortrait() {
 
       frame.dataset.phase = "loading";
 
-      const coarse = window.matchMedia("(pointer: coarse)").matches;
       const compact = coarse || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4);
       let stage = sizeStage(surface, context, compact);
       drawRing(context, stage, 0);
@@ -102,9 +118,6 @@ export function DotPortrait() {
       const target = { x: 0, y: 0 };
       let layoutChanged = false;
 
-      const heroImage = document.querySelector<HTMLImageElement>("[data-intro-portrait]");
-      const aperture = heroImage?.parentElement;
-      const owner = heroImage?.closest<HTMLElement>(".portrait");
       let aligned = heroImage && aperture && owner ? { image: heroImage, aperture } : undefined;
       let mapping: ReturnType<typeof measureHeroPortrait>;
 
@@ -273,7 +286,7 @@ export function DotPortrait() {
         listeners.abort();
       }
     };
-  }, []);
+  }, [pathname]);
 
   return (
     <div ref={frameRef} className={styles.frame} data-dot-portrait>

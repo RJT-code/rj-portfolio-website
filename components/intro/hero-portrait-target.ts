@@ -9,6 +9,24 @@ function position(value: string, space: number) {
   return value.endsWith("px") ? pixels(value) : space * 0.5;
 }
 
+export function measurePortraitCrop(image: HTMLImageElement, bounds: PortraitRect, imageRect = image.getBoundingClientRect()) {
+  if (!image.naturalWidth || !image.naturalHeight) return;
+
+  const imageStyle = getComputedStyle(image);
+  const [positionX = "50%", positionY = "50%"] = imageStyle.objectPosition.split(" ");
+  // The hero uses object-fit: cover. Its rendered box includes the CSS image scale.
+  const scale = Math.max(imageRect.width / image.naturalWidth, imageRect.height / image.naturalHeight);
+  const bitmapLeft = imageRect.left + position(positionX, imageRect.width - image.naturalWidth * scale);
+  const bitmapTop = imageRect.top + position(positionY, imageRect.height - image.naturalHeight * scale);
+
+  return {
+    left: (bounds.left - bitmapLeft) / scale,
+    top: (bounds.top - bitmapTop) / scale,
+    width: bounds.width / scale,
+    height: bounds.height / scale,
+  };
+}
+
 export function measureHeroPortrait(image: HTMLImageElement, aperture: HTMLElement, stage: Stage) {
   const imageRect = image.getBoundingClientRect();
   const windowRect = aperture.getBoundingClientRect();
@@ -30,22 +48,5 @@ export function measureHeroPortrait(image: HTMLImageElement, aperture: HTMLEleme
     radius: Math.max(0, pixels(style.borderTopLeftRadius) - pixels(style.borderTopWidth)),
   };
 
-  let crop: PortraitRect | undefined;
-  if (image.naturalWidth && image.naturalHeight) {
-    const imageStyle = getComputedStyle(image);
-    const [positionX = "50%", positionY = "50%"] = imageStyle.objectPosition.split(" ");
-    // The hero uses object-fit: cover. Its rendered box includes the CSS image scale.
-    const scale = Math.max(imageRect.width / image.naturalWidth, imageRect.height / image.naturalHeight);
-    const bitmapLeft = imageRect.left + position(positionX, imageRect.width - image.naturalWidth * scale);
-    const bitmapTop = imageRect.top + position(positionY, imageRect.height - image.naturalHeight * scale);
-
-    crop = {
-      left: (left - bitmapLeft) / scale,
-      top: (top - bitmapTop) / scale,
-      width: width / scale,
-      height: height / scale,
-    };
-  }
-
-  return { bounds, crop };
+  return { bounds, crop: measurePortraitCrop(image, bounds, imageRect) };
 }

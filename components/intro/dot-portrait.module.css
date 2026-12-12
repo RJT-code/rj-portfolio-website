@@ -26,6 +26,32 @@
 
 :global(html[data-dot-portrait-pending]) .frame:not([data-phase]) .initialRing { display: block; }
 
+.frame[data-phase="mobile-opening"] { animation: mobile-opening 540ms ease both; }
+
+.frame[data-phase="mobile-opening"] .initialRing {
+  display: block;
+  animation: mobile-ring 540ms linear both;
+}
+
+@keyframes mobile-opening {
+  0%, 20% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+@keyframes mobile-ring {
+  from { rotate: 0deg; }
+  to { rotate: 22deg; }
+}
+
+.portraitCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #080a08;
+  pointer-events: none;
+}
+
 .frame::after {
   position: absolute;
   z-index: -1;
