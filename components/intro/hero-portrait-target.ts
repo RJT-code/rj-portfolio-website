@@ -9,7 +9,7 @@ function position(value: string, space: number) {
   return value.endsWith("px") ? pixels(value) : space * 0.5;
 }
 
-export function measurePortraitCrop(image: HTMLImageElement, bounds: PortraitRect, imageRect = image.getBoundingClientRect()) {
+function measurePortraitCrop(image: HTMLImageElement, bounds: PortraitRect, imageRect: DOMRect) {
   if (!image.naturalWidth || !image.naturalHeight) return;
 
   const imageStyle = getComputedStyle(image);
@@ -27,7 +27,41 @@ export function measurePortraitCrop(image: HTMLImageElement, bounds: PortraitRec
   };
 }
 
-export function measureHeroPortrait(image: HTMLImageElement, aperture: HTMLElement, stage: Stage) {
+function mapMobileBounds(bounds: PortraitBounds, context: CanvasRenderingContext2D) {
+  const { canvas } = context;
+  const rect = canvas.getBoundingClientRect();
+  const viewport = window.visualViewport;
+  const left = viewport?.offsetLeft ?? 0;
+  const top = viewport?.offsetTop ?? 0;
+  const right = left + (viewport?.width ?? window.innerWidth);
+  const bottom = top + (viewport?.height ?? window.innerHeight);
+
+  // A clipped landing would cut off the formation. Keep the original centered sequence in that case.
+  if (
+    bounds.left < Math.max(rect.left, left) || bounds.top < Math.max(rect.top, top)
+    || bounds.left + bounds.width > Math.min(rect.right, right)
+    || bounds.top + bounds.height > Math.min(rect.bottom, bottom)
+  ) return;
+
+  // Match the canvas's drawing units, including rounding of its DPR-scaled backing store.
+  const { a, d } = context.getTransform();
+  const x = canvas.width / (rect.width * a);
+  const y = canvas.height / (rect.height * d);
+  return {
+    left: (bounds.left - rect.left) * x,
+    top: (bounds.top - rect.top) * y,
+    width: bounds.width * x,
+    height: bounds.height * y,
+    radius: bounds.radius * Math.min(x, y),
+  };
+}
+
+export function measureHeroPortrait(
+  image: HTMLImageElement,
+  aperture: HTMLElement,
+  stage: Stage,
+  mobileContext?: CanvasRenderingContext2D,
+) {
   const imageRect = image.getBoundingClientRect();
   const windowRect = aperture.getBoundingClientRect();
   const style = getComputedStyle(aperture);
@@ -41,12 +75,13 @@ export function measureHeroPortrait(image: HTMLImageElement, aperture: HTMLEleme
   const visibleHeight = Math.min(stage.height, bottom) - Math.max(0, top);
 
   // A mostly offscreen image cannot show a recognizable portrait at its actual scale.
-  if (width <= 0 || height <= 0 || visibleWidth < width * 0.75 || visibleHeight < height * 0.75) return;
+  if (width <= 0 || height <= 0 || (!mobileContext && (visibleWidth < width * 0.75 || visibleHeight < height * 0.75))) return;
 
-  const bounds: PortraitBounds = {
+  const photoBounds: PortraitBounds = {
     left, top, width, height,
     radius: Math.max(0, pixels(style.borderTopLeftRadius) - pixels(style.borderTopWidth)),
   };
 
-  return { bounds, crop: measurePortraitCrop(image, bounds, imageRect) };
+  const bounds = mobileContext ? mapMobileBounds(photoBounds, mobileContext) : photoBounds;
+  if (bounds) return { bounds, crop: measurePortraitCrop(image, photoBounds, imageRect), sampleWidth: width };
 }

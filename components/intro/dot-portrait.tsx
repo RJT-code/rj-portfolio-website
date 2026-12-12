@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
 import {
   drawPortrait, drawRing, portraitTiming, ringDot, ringDotCount, samplePortrait, sizeStage,
-  type Portrait,
+  type Portrait, type PortraitBounds,
 } from "./portrait-particles";
 import { measureHeroPortrait } from "./hero-portrait-target";
 import { introPendingAttribute, releaseIntroEvent } from "./intro-bootstrap";
-import { startMobilePortrait } from "./mobile-portrait";
 import styles from "./dot-portrait.module.css";
 
 const source = "/images/profile/profile-dots.webp";
@@ -21,7 +19,6 @@ function releasePendingIntro() {
 }
 
 export function DotPortrait() {
-  const pathname = usePathname();
   const frameRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -46,7 +43,6 @@ export function DotPortrait() {
     let image: HTMLImageElement | undefined;
     let portraitFrame: HTMLElement | undefined;
     let layoutObserver: ResizeObserver | undefined;
-    let stopMobile: (() => void) | undefined;
     let hasStarted = false;
     let stopped = false;
 
@@ -58,7 +54,6 @@ export function DotPortrait() {
       window.clearTimeout(initializationTimer);
       window.clearTimeout(safetyTimer);
       listeners.abort();
-      stopMobile?.();
       layoutObserver?.disconnect();
       layoutObserver = undefined;
       if (portraitFrame) delete portraitFrame.dataset.portraitHandoff;
@@ -85,18 +80,6 @@ export function DotPortrait() {
       }
       hasStarted = true;
 
-      const coarse = window.matchMedia("(pointer: coarse)").matches;
-      const heroImage = document.querySelector<HTMLImageElement>("[data-intro-portrait]");
-      const aperture = heroImage?.parentElement;
-      const owner = heroImage?.closest<HTMLElement>(".portrait");
-      if (heroImage && aperture && (coarse || window.matchMedia("(width < 48rem)").matches)) {
-        surface.width = 0;
-        surface.height = 0;
-        stopMobile = startMobilePortrait(frame, heroImage, aperture);
-        releasePendingIntro();
-        return;
-      }
-
       const drawing = surface.getContext("2d");
       if (!drawing) {
         stop();
@@ -106,6 +89,9 @@ export function DotPortrait() {
 
       frame.dataset.phase = "loading";
 
+      const coarse = window.matchMedia("(pointer: coarse)").matches;
+      const mobile = window.matchMedia("(width < 48rem), (pointer: coarse) and (width < 64rem)").matches;
+      const mobileContext = mobile ? context : undefined;
       const compact = coarse || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4);
       let stage = sizeStage(surface, context, compact);
       drawRing(context, stage, 0);
@@ -118,32 +104,68 @@ export function DotPortrait() {
       const target = { x: 0, y: 0 };
       let layoutChanged = false;
 
+      const heroImage = document.querySelector<HTMLImageElement>("[data-intro-portrait]");
+      const aperture = heroImage?.parentElement;
+      const owner = heroImage?.closest<HTMLElement>(".portrait");
       let aligned = heroImage && aperture && owner ? { image: heroImage, aperture } : undefined;
       let mapping: ReturnType<typeof measureHeroPortrait>;
+      let destination: PortraitBounds | undefined;
 
       if (aligned && owner) {
         portraitFrame = owner;
         portraitFrame.dataset.portraitHandoff = "particles";
-        if (!measureHeroPortrait(aligned.image, aligned.aperture, stage)) {
-          delete portraitFrame.dataset.portraitHandoff;
-          portraitFrame = undefined;
-          aligned = undefined;
-        }
+        if (!measureTarget()) clearHandoff();
       }
       frame.dataset.portraitTarget = aligned ? "hero" : "center";
 
+      function clearHandoff() {
+        if (portraitFrame) delete portraitFrame.dataset.portraitHandoff;
+        portraitFrame = undefined;
+        aligned = undefined;
+      }
+
+      function measureTarget() {
+        if (aligned) return measureHeroPortrait(aligned.image, aligned.aperture, stage, mobileContext);
+      }
+
+      function centerDestination(bounds: PortraitBounds): PortraitBounds {
+        const scale = Math.min(1, stage.portraitWidth / Math.max(bounds.width, bounds.height));
+        const width = bounds.width * scale;
+        const height = bounds.height * scale;
+        return { left: stage.centerX - width / 2, top: stage.centerY - height / 2, width, height, radius: bounds.radius * scale };
+      }
+
       function alignPortrait() {
         if (!aligned) return;
-        const next = measureHeroPortrait(aligned.image, aligned.aperture, stage);
+        const next = measureTarget();
+        if (mobileContext && !next?.crop) {
+          if (mapping) {
+            // A resize can clip the target or replace the responsive bitmap mid-sequence.
+            destination = next?.bounds ?? centerDestination(mapping.bounds);
+            frame.dataset.portraitTarget = next ? "hero" : "center";
+          } else if (!next) {
+            clearHandoff();
+            loadCenteredPortrait();
+          }
+          return;
+        }
         if (!next?.crop) throw new Error("Hero portrait is unavailable");
 
+        destination = next.bounds;
+        if (mobileContext) frame.dataset.portraitTarget = "hero";
         const previous = mapping?.crop;
         const { crop } = next;
         if (
           !portrait || !previous || previous.left !== crop.left || previous.top !== crop.top
           || previous.width !== crop.width || previous.height !== crop.height
         ) {
-          portrait = samplePortrait(aligned.image, next.bounds.width, compact, crop);
+          try {
+            portrait = samplePortrait(aligned.image, next.sampleWidth, compact, crop);
+          } catch (error) {
+            if (!mobileContext || !portrait) throw error;
+            // Continue drawing the existing sample until the replacement image loads.
+            return;
+          }
         }
         mapping = next;
       }
@@ -189,7 +211,7 @@ export function DotPortrait() {
 
             pointer.x += (target.x - pointer.x) * 0.095;
             pointer.y += (target.y - pointer.y) * 0.095;
-            const opacity = drawPortrait(context, stage, portrait, time, pointer, mapping?.bounds);
+            const opacity = drawPortrait(context, stage, portrait, time, pointer, destination);
             if (opacity < 1) frame.style.opacity = String(opacity);
           }
           animationFrame = requestAnimationFrame(render);
@@ -202,12 +224,23 @@ export function DotPortrait() {
         try {
           if (aligned) alignPortrait();
           else portrait = samplePortrait(sourceImage, stage.portraitWidth, compact);
+          if (!portrait) return;
           readyAt = performance.now();
           window.clearTimeout(initializationTimer);
           safetyTimer = window.setTimeout(stop, portraitTiming.end + playbackGrace);
         } catch {
           stop();
         }
+      }
+
+      function loadCenteredPortrait() {
+        frame.dataset.portraitTarget = "center";
+        const nextImage = new Image();
+        image = nextImage;
+        nextImage.decoding = "async";
+        nextImage.onload = () => initializePortrait(nextImage);
+        nextImage.onerror = stop;
+        nextImage.src = source;
       }
 
       surface.addEventListener("contextlost", stop, { signal });
@@ -231,6 +264,7 @@ export function DotPortrait() {
       window.addEventListener("hashchange", stop, { signal });
       window.addEventListener("resize", refreshLayout, { signal, passive: true });
       window.visualViewport?.addEventListener("resize", refreshLayout, { signal, passive: true });
+      if (mobileContext) window.visualViewport?.addEventListener("scroll", refreshLayout, { signal, passive: true });
 
       if (!coarse) {
         window.addEventListener("pointermove", (event) => {
@@ -252,21 +286,19 @@ export function DotPortrait() {
           if (section) layoutObserver.observe(section);
         }
         photo.addEventListener("load", () => {
+          if (!aligned) return;
           if (portrait) refreshLayout();
           else initializePortrait(photo);
         }, { signal });
-        photo.addEventListener("error", stop, { signal });
+        photo.addEventListener("error", () => {
+          if (aligned) stop();
+        }, { signal });
         if (photo.complete) {
           if (photo.naturalWidth) initializePortrait(photo);
           else stop();
         }
       } else {
-        const nextImage = new Image();
-        image = nextImage;
-        nextImage.decoding = "async";
-        nextImage.onload = () => initializePortrait(nextImage);
-        nextImage.onerror = stop;
-        nextImage.src = source;
+        loadCenteredPortrait();
       }
     }
 
@@ -286,7 +318,7 @@ export function DotPortrait() {
         listeners.abort();
       }
     };
-  }, [pathname]);
+  }, []);
 
   return (
     <div ref={frameRef} className={styles.frame} data-dot-portrait>
