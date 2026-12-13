@@ -7,7 +7,7 @@ import styles from "./brewpos-demo-viewer.module.css";
 const devices = ["Mobile", "Tablet", "Desktop"] as const;
 type Device = (typeof devices)[number];
 
-export function BrewPOSDemoViewer({ demoUrl, projectHref }: { demoUrl: string; projectHref: string }) {
+export function BrewPOSDemoViewer({ demoUrl }: { demoUrl: string }) {
   const groupName = useId();
   const titleId = useId();
   const [device, setDevice] = useState<Device>("Tablet");
@@ -29,8 +29,8 @@ export function BrewPOSDemoViewer({ demoUrl, projectHref }: { demoUrl: string; p
     <section className={styles.viewer} aria-labelledby={titleId}>
       <h1 id={titleId} className="sr-only">BrewPOS interactive demo</h1>
       <header className={styles.toolbar}>
-        <Link className={`text-link ${styles.back}`} href={projectHref}>
-          <span aria-hidden="true">←</span> Back to BrewPOS
+        <Link className={`text-link ${styles.back}`} href="/projects">
+          <span aria-hidden="true">←</span> Back to All Projects
         </Link>
 
         <fieldset className={styles.devices}>

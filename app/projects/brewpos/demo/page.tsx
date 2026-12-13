@@ -1,5 +1,5 @@
 import { BrewPOSDemoViewer } from "@/components/projects/brewpos-demo-viewer";
-import { brewposDemoPath, brewposDemoUrl, brewposProject, projectPath } from "@/data/projects";
+import { brewposDemoPath, brewposDemoUrl, brewposProject } from "@/data/projects";
 import { routeMetadata } from "@/lib/route-metadata";
 
 export const metadata = routeMetadata({
@@ -10,5 +10,5 @@ export const metadata = routeMetadata({
 });
 
 export default function BrewPOSDemoPage() {
-  return <BrewPOSDemoViewer demoUrl={brewposDemoUrl} projectHref={projectPath(brewposProject.slug)} />;
+  return <BrewPOSDemoViewer demoUrl={brewposDemoUrl} />;
 }
