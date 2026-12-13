@@ -1,13 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import styles from "./brewpos-demo-viewer.module.css";
 
 const devices = ["Mobile", "Tablet", "Desktop"] as const;
 type Device = (typeof devices)[number];
 
-export function BrewPOSDemoViewer({ demoUrl }: { demoUrl: string }) {
+export function BrewPOSDemoViewer({ demoUrl, projectHref }: { demoUrl: string; projectHref: string }) {
   const groupName = useId();
+  const titleId = useId();
   const [device, setDevice] = useState<Device>("Tablet");
   const [attempt, setAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -24,8 +26,13 @@ export function BrewPOSDemoViewer({ demoUrl }: { demoUrl: string }) {
   }
 
   return (
-    <div className={styles.viewer}>
-      <div className={styles.toolbar}>
+    <section className={styles.viewer} aria-labelledby={titleId}>
+      <h1 id={titleId} className="sr-only">BrewPOS interactive demo</h1>
+      <header className={styles.toolbar}>
+        <Link className={`text-link ${styles.back}`} href={projectHref}>
+          <span aria-hidden="true">←</span> Back to BrewPOS
+        </Link>
+
         <fieldset className={styles.devices}>
           <legend className="sr-only">Preview device</legend>
           {devices.map((option) => (
@@ -44,19 +51,14 @@ export function BrewPOSDemoViewer({ demoUrl }: { demoUrl: string }) {
         </fieldset>
 
         <div className={styles.actions}>
-          <button className="button button-outline" type="button" onClick={restart}>Restart Demo</button>
+          <button className="button button-outline" type="button" onClick={restart}>Restart</button>
           <a className="button button-primary" href={demoUrl} target="_blank" rel="noopener noreferrer">
             Open in new tab <span aria-hidden="true">↗</span>
           </a>
         </div>
-      </div>
+      </header>
 
       <div className={styles.stage}>
-        <p className={styles.status}>
-          If the frame stays blank or browser storage is unavailable,{" "}
-          <a href={demoUrl} target="_blank" rel="noopener noreferrer">open the demo in a new tab</a>.
-        </p>
-
         <div className={styles.frame} data-device={device.toLowerCase()}>
           <p className={styles.loading} role="status" hidden={!loading}>Loading the BrewPOS demo…</p>
           <iframe
@@ -71,6 +73,11 @@ export function BrewPOSDemoViewer({ demoUrl }: { demoUrl: string }) {
           />
         </div>
       </div>
-    </div>
+
+      <div className={styles.caption}>
+        <p><strong>Portfolio demo</strong> · Sample data and simulated transactions.</p>
+        <p>If the viewer is blocked, <a href={demoUrl} target="_blank" rel="noopener noreferrer">open the demo in a new tab</a>.</p>
+      </div>
+    </section>
   );
 }
