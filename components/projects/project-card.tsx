@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ProjectDetails } from "@/components/projects/project-details";
 import { ProjectExternalLink } from "@/components/projects/project-external-link";
 import { ProjectPreview } from "@/components/projects/project-preview";
@@ -17,6 +18,7 @@ export function ProjectCard({ project, compact = false }: { project: Project; co
         <div className="project-heading">
           <h3 id={titleId}>{project.title}</h3>
           {project.sourceUrl && <span className="project-arrow" aria-hidden="true">↗</span>}
+          {project.demoPath && <span className="project-arrow" aria-hidden="true">→</span>}
         </div>
         <p className="project-description">{project.summary ?? project.shortDescription}</p>
       </div>
@@ -27,6 +29,11 @@ export function ProjectCard({ project, compact = false }: { project: Project; co
     <article className="project-card" data-reveal aria-labelledby={titleId}>
       {project.sourceUrl ? (
         <ProjectExternalLink project={project} className="project-action">{content}</ProjectExternalLink>
+      ) : project.demoPath ? (
+        <Link className="project-action" href={project.demoPath} aria-label={`Open Demo for ${project.title}`}>
+          {content}
+          <span className="text-link project-external project-card-cta">Open Demo <span aria-hidden="true">→</span></span>
+        </Link>
       ) : (
         <div className="project-static">{content}</div>
       )}

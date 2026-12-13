@@ -28,6 +28,7 @@ export type Project = {
   cover?: ProjectImage;
   fullPage?: Omit<ProjectImage, "alt">;
   sourceUrl?: string;
+  demoPath?: `/projects/${string}/demo`;
   status?: string;
   featured?: boolean;
   highlights?: readonly { title: string; description: string }[];
@@ -36,6 +37,30 @@ export type Project = {
 export function projectPath(slug: string): `/projects/${string}` {
   return `/projects/${slug}`;
 }
+
+export const brewposDemoPath = "/projects/brewpos/demo";
+export const brewposDemoUrl = "https://brewpos-eosin.vercel.app/demo";
+export const brewposStandaloneUrl = "https://brewpos-eosin.vercel.app/";
+
+export const brewposProject = {
+  title: "BrewPOS",
+  slug: "brewpos",
+  shortDescription: "An offline coffee shop management system with point-of-sale, ingredient inventory, barista workflows, and business analytics.",
+  projectType: "Personal Full-Stack Software Project",
+  role: "Product Planning, UI/UX Design & Full-Stack Development",
+  tool: "React, Vite, TypeScript, Tailwind CSS, IndexedDB, PWA, Vercel",
+  deliverable: "Responsive, installable coffee shop POS application with offline functionality, recipe-based inventory, order management, and business reporting.",
+  tags: ["Coffee Shop", "POS System", "Offline-first PWA"],
+  category: "development",
+  categoryLabel: "Full-Stack · Coffee Shop · POS System",
+  demoPath: brewposDemoPath,
+  image: {
+    src: "/images/projects/brewpos-terminal.webp",
+    alt: "BrewPOS desktop terminal showing the coffee menu, workspace navigation, and current order panel",
+    width: 1440,
+    height: 900,
+  },
+} satisfies Project;
 
 export const projects: readonly Project[] = [
   {
@@ -68,6 +93,7 @@ export const projects: readonly Project[] = [
     image: { src: "/images/projects/liquidblue-watersports-siquijor.webp", alt: "Liquidblue homepage showing a speedboat off Siquijor and the site’s watersports introduction", width: 1600, height: 1000 },
     sourceUrl: "https://liquidblue-watersports-siquijor.vercel.app/",
   },
+  brewposProject,
   {
     title: "Hotel Management System",
     slug: "hotel-management-system",

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ProjectExternalLink } from "@/components/projects/project-external-link";
 import { ProjectPreview } from "@/components/projects/project-preview";
 import { Container } from "@/components/ui/container";
-import { projectCategories, projectPath, projects } from "@/data/projects";
+import { brewposProject, projectCategories, projectPath, projects } from "@/data/projects";
 import { routeMetadata } from "@/lib/route-metadata";
 import "@/components/projects/project-showcase.css";
 
@@ -13,7 +13,7 @@ type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return projects.map(({ slug }) => ({ slug }));
+  return projects.filter(({ slug }) => slug !== brewposProject.slug).map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props) {
