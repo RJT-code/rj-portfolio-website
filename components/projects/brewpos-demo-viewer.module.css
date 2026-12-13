@@ -103,30 +103,50 @@
 
 .frame[data-device="mobile"] {
   --screen-width: 390px;
-  --corner: clamp(1.25rem, 5.5vw, 2rem);
-  --finish: linear-gradient(150deg, #adb5ab, #505b52 26%, #202722 62%, #667469);
+  --bezel: .7rem;
+  --rim: .25rem;
+  --corner: clamp(1.4rem, 7.5vw, 2.5rem);
+  --finish: linear-gradient(145deg, #8e9b90, #647467 24%, #333e36 48%, #252e28 64%, #7b8b7d);
   max-height: 51rem;
+  /* Redistribute the screen inset between the metal band and the dark glass border. */
+  padding: calc(var(--bezel) + 1px - var(--rim));
+  border-width: var(--rim);
+  background: linear-gradient(160deg, #161a17, #080a09 38%, #0c100d 78%, #151b16) padding-box,
+    radial-gradient(ellipse at 13% 0%, #e5edde85, transparent 42%) border-box,
+    var(--finish) border-box;
+  box-shadow: inset 0 1px 1px #c3d1c341, inset 0 -1px 1px #000b,
+    0 1px 2px #000c, 0 .6rem 1rem #0007, 0 1.35rem 2.8rem #0007;
+}
+
+.frame[data-device="mobile"] .app {
+  border-radius: calc(var(--corner) - var(--bezel) - 1px);
+  box-shadow: 0 0 0 1px #2b342d, 0 1px 2px 1px #000a;
 }
 
 .frame[data-device="mobile"]::before,
 .frame[data-device="mobile"]::after {
   content: "";
-  width: 2px;
+  width: 4px;
   border-radius: 2px;
-  background: linear-gradient(#849082, #434e45 24%, #465249 80%, #252d26);
+  background: linear-gradient(var(--key-direction, to right), #505c52, #9aa99b 38%, #455349 73%, #2b332d);
+  box-shadow: inset 0 1px 0 #c8d4c568, inset 0 -1px 0 #0008;
+  filter: drop-shadow(0 1px 1px #0009);
 }
 
 .frame[data-device="mobile"]::before {
-  top: 15%;
-  inset-inline-start: -3px;
-  height: .8rem;
-  box-shadow: 0 1.05rem #566358;
+  --key-length: clamp(1rem, 3vh, 1.55rem);
+  top: 17%;
+  inset-inline-start: calc(-2px - var(--rim));
+  height: var(--key-length);
+  box-shadow: inset 0 1px 0 #c8d4c568, inset 0 -1px 0 #0008,
+    0 calc(var(--key-length) + .35rem) #66776a;
 }
 
 .frame[data-device="mobile"]::after {
-  top: 20%;
-  inset-inline-end: -3px;
-  height: 1.65rem;
+  --key-direction: to left;
+  top: 22%;
+  inset-inline-end: calc(-2px - var(--rim));
+  height: clamp(1.5rem, 5vh, 2.6rem);
 }
 
 .frame[data-device="tablet"] {
@@ -245,12 +265,13 @@
     font-size: .78rem;
   }
 
-  .frame[data-device="mobile"],
-  .frame[data-device="tablet"] {
-    --bezel: .25rem;
+  .frame[data-device="mobile"] {
+    --bezel: .375rem;
+    --rim: .125rem;
   }
 
   .frame[data-device="tablet"] {
+    --bezel: .25rem;
     --corner: .85rem;
   }
 
