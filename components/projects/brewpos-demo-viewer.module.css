@@ -82,31 +82,86 @@
 .frame {
   --bezel: .55rem;
   --corner: 1.25rem;
+  --finish: linear-gradient(145deg, #7d887f, #3f4841 28%, #1c231e 68%, #546157);
   position: relative;
   width: min(100%, calc(var(--screen-width) + 2 * var(--bezel) + 2px));
   height: 100%;
   padding: var(--bezel);
-  border: 1px solid var(--line-strong);
+  border: 1px solid transparent;
   border-radius: var(--corner);
-  background: linear-gradient(135deg, #2d352f, #101310 70%);
-  box-shadow: inset 0 0 0 1px #0008, 0 .8rem 2.5rem #0006;
+  background: linear-gradient(155deg, #353d36, #191d1a 28%, #101411 75%, #303931) padding-box,
+    var(--finish) border-box;
+  box-shadow: inset 0 0 0 1px #ffffff14, 0 .8rem 2.5rem #0007;
+}
+
+/* Chassis details sit on the bezel or outside it, leaving the screen interactive. */
+.frame::before,
+.frame::after {
+  position: absolute;
+  pointer-events: none;
 }
 
 .frame[data-device="mobile"] {
   --screen-width: 390px;
-  --corner: 1.65rem;
+  --corner: clamp(1.25rem, 5.5vw, 2rem);
+  --finish: linear-gradient(150deg, #adb5ab, #505b52 26%, #202722 62%, #667469);
   max-height: 51rem;
+}
+
+.frame[data-device="mobile"]::before,
+.frame[data-device="mobile"]::after {
+  content: "";
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(#849082, #434e45 24%, #465249 80%, #252d26);
+}
+
+.frame[data-device="mobile"]::before {
+  top: 15%;
+  inset-inline-start: -3px;
+  height: .8rem;
+  box-shadow: 0 1.05rem #566358;
+}
+
+.frame[data-device="mobile"]::after {
+  top: 20%;
+  inset-inline-end: -3px;
+  height: 1.65rem;
 }
 
 .frame[data-device="tablet"] {
   --screen-width: 1024px;
 }
 
+.frame[data-device="tablet"]::before {
+  content: "";
+  top: calc(var(--bezel) / 2);
+  left: 50%;
+  width: min(.3rem, calc(var(--bezel) - 1px));
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 33%, #768985, #394746 25%, #0a0f0d 63%);
+  box-shadow: 0 0 0 1px #9ea99e24;
+}
+
 .frame[data-device="desktop"] {
   --screen-width: 1600px;
   --bezel: .35rem;
   --corner: .7rem;
+  --finish: linear-gradient(160deg, #626b64, #363e38 30%, #202621 70%, #555d55);
   padding-bottom: .65rem;
+}
+
+.frame[data-device="desktop"]::after {
+  content: "";
+  inset-inline-end: .85rem;
+  bottom: .2rem;
+  width: 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: #a9c0a1;
+  box-shadow: 0 0 4px #a9c0a166;
 }
 
 .app {
@@ -116,6 +171,7 @@
   border: 0;
   border-radius: calc(var(--corner) - var(--bezel));
   background: #f8f4eb;
+  box-shadow: 0 0 0 1px #0a0c0a;
 }
 
 .loading {
@@ -189,9 +245,21 @@
     font-size: .78rem;
   }
 
-  .frame[data-device] {
+  .frame[data-device="mobile"],
+  .frame[data-device="tablet"] {
+    --bezel: .25rem;
+  }
+
+  .frame[data-device="tablet"] {
+    --corner: .85rem;
+  }
+
+  .frame[data-device="desktop"] {
     --bezel: .2rem;
-    --corner: .7rem;
-    padding-bottom: var(--bezel);
+    padding-bottom: .4rem;
+  }
+
+  .frame[data-device="desktop"]::after {
+    bottom: .1rem;
   }
 }
