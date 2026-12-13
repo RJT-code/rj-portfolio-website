@@ -3,6 +3,7 @@ export const technologyNames = {
   "responsive-design": "Responsive & accessible design",
   nextdotjs: "Next.js",
   react: "React",
+  vite: "Vite",
   tailwindcss: "Tailwind CSS",
   laravel: "Laravel",
   filament: "Filament",
@@ -11,6 +12,7 @@ export const technologyNames = {
   javascript: "JavaScript",
   php: "PHP",
   sqlite: "SQLite",
+  indexeddb: "IndexedDB",
   wordpress: "WordPress",
   elementor: "Elementor",
   bricks: "Bricks Builder",
@@ -42,6 +44,7 @@ export const skillGroups: readonly SkillGroup[] = [
     skills: [
       { tools: ["nextdotjs", "react"], use: "Responsive interfaces and page architecture for Liquidblue, Sundial, and this portfolio." },
       { tools: ["tailwindcss"], use: "Responsive styling and shared design tokens for this portfolio." },
+      { tools: ["vite"], use: "Development server and production builds for BrewPOS." },
     ],
   },
   {
@@ -63,6 +66,7 @@ export const skillGroups: readonly SkillGroup[] = [
     title: "Databases",
     skills: [
       { tools: ["sqlite"], use: "A relational database used in a locally developed operations application." },
+      { tools: ["indexeddb"], use: "Browser database for offline BrewPOS data." },
     ],
   },
   {

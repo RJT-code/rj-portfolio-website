@@ -48,7 +48,7 @@ export const brewposProject = {
   shortDescription: "An offline coffee shop management system with point-of-sale, ingredient inventory, barista workflows, and business analytics.",
   projectType: "Personal Full-Stack Software Project",
   role: "Product Planning, UI/UX Design & Full-Stack Development",
-  tool: "React, Vite, TypeScript, Tailwind CSS, IndexedDB, PWA, Vercel",
+  tool: "React, Vite, TypeScript, Tailwind CSS, IndexedDB, PWA",
   deliverable: "Responsive, installable coffee shop POS application with offline functionality, recipe-based inventory, order management, and business reporting.",
   tags: ["Coffee Shop", "POS System", "Offline-first PWA"],
   category: "development",
