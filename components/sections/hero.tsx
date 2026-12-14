@@ -3,6 +3,33 @@ import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { profileLocation } from "@/data/profile";
 
+const portraitNotes = [
+  {
+    kind: "web",
+    title: "Web Developer",
+    detail: "Frontend · Backend",
+    iconPath: "M3 4h18v13H3zM12 17v4m-4 0h8M9 8l-2 2.5L9 13m6-5 2 2.5-2 2.5m-2-5-2 5",
+  },
+  {
+    kind: "design",
+    title: "UI/UX Designer",
+    detail: "Figma · Prototypes",
+    iconPath: "M4 12a8 8 0 0 1 16 0M3 4h18M12 8l5 8-2 4H9l-2-4 5-8Zm0 2v5m-3 5v2h6v-2",
+  },
+  {
+    kind: "wordpress",
+    title: "Freelance Experience",
+    detail: "Started in 2022",
+    iconPath: "M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10Zm0 0v7h7M8 14h8m-8 3h6",
+  },
+  {
+    kind: "tools",
+    title: "Digital Support",
+    detail: "Content · Data Research",
+    iconPath: "m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5m-18 4 9 5 9-5",
+  },
+];
+
 export function Hero() {
   return (
     <section id="home" tabIndex={-1} className="hero" aria-labelledby="hero-title">
@@ -27,7 +54,7 @@ export function Hero() {
               <div className="portrait-photo">
                 <Image
                   src="/images/profile/profile-editorial.webp"
-                  alt="Black-and-white portrait of RJ B. Tolibas in a suit"
+                  alt="Portrait of RJ B. Tolibas in a suit"
                   data-intro-portrait
                   fill
                   preload
@@ -40,6 +67,17 @@ export function Hero() {
                 <span>{profileLocation}</span>
               </figcaption>
             </figure>
+            <ul className="portrait-notes" aria-label="Professional highlights" role="list">
+              {portraitNotes.map(({ kind, title, detail, iconPath }) => (
+                <li key={kind} className="portrait-note" data-kind={kind}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                    <path d={iconPath} />
+                  </svg>
+                  <strong>{title}</strong>
+                  <small>{detail}</small>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
         <div className="hero-footer">
