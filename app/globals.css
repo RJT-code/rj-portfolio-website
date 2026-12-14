@@ -225,7 +225,7 @@
   content: "";
 }
 
-.portrait-image { object-fit: cover; object-position: center 61%; filter: var(--portrait-image-filter, contrast(1.07)); scale: 1.018; }
+.portrait-image { object-fit: cover; object-position: center 61%; filter: contrast(1.07); scale: 1.018; }
 .portrait-caption {
   display: flex;
   flex-wrap: wrap;
@@ -236,12 +236,6 @@
   color: var(--text);
 }
 .portrait-caption span:last-child { color: var(--accent); }
-
-/* The pending attribute covers first paint; the phase persists through the crossfade. */
-html[data-dot-portrait-pending] .portrait,
-[data-dot-portrait][data-phase] ~ main .portrait {
-  --portrait-image-filter: grayscale(1) contrast(1.07);
-}
 
 .portrait-notes {
   --note-overhang: clamp(-.875rem, -4%, -.5rem);
