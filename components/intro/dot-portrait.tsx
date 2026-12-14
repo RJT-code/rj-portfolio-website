@@ -211,7 +211,7 @@ export function DotPortrait() {
 
             pointer.x += (target.x - pointer.x) * 0.095;
             pointer.y += (target.y - pointer.y) * 0.095;
-            const opacity = drawPortrait(context, stage, portrait, time, pointer, destination);
+            const opacity = drawPortrait(context, stage, portrait, time, pointer, destination, mobile && !destination);
             if (opacity < 1) frame.style.opacity = String(opacity);
           }
           animationFrame = requestAnimationFrame(render);

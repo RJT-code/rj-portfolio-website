@@ -159,7 +159,15 @@ export function drawRing(context: CanvasRenderingContext2D, stage: Stage, time: 
   context.restore();
 }
 
-export function drawPortrait(context: CanvasRenderingContext2D, stage: Stage, portrait: Portrait, time: number, pointer: { x: number; y: number }, bounds?: PortraitBounds) {
+export function drawPortrait(
+  context: CanvasRenderingContext2D,
+  stage: Stage,
+  portrait: Portrait,
+  time: number,
+  pointer: { x: number; y: number },
+  bounds?: PortraitBounds,
+  dissolveInPlace = false,
+) {
   const dissolve = ease((time - portraitTiming.dissolve) / (portraitTiming.end - portraitTiming.dissolve));
   const assembly = clamp((time - 80) / (portraitTiming.reveal - 80));
   const revealTime = time - portraitTiming.reveal;
@@ -193,8 +201,8 @@ export function drawPortrait(context: CanvasRenderingContext2D, stage: Stage, po
     for (const particle of group) {
       const progress = ease((assembly - particle.delay) / (1 - particle.delay));
       const light = glow * ease(1 - Math.abs(particle.x + particle.y * 0.45 - sweep) * 5.5);
-      // Keep aligned particles registered with the photograph throughout the handoff.
-      const drift = bounds ? 0 : dissolve * (11 + particle.depth * 11);
+      // Aligned dots register with the photo; centered mobile dots fade where they formed.
+      const drift = bounds || dissolveInPlace ? 0 : dissolve * (11 + particle.depth * 11);
       const depth = bounds ? 0 : particle.depth * glow;
       const targetX = offsetX + particle.x * (width + drift) + pointer.x * depth * 7;
       const targetY = offsetY + particle.y * (height + drift) + pointer.y * depth * 5;
